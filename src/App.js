@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import axios from "axios";
 import "./App.css";
+import { buildSearchUrl, parsePageLinks } from "./lib/githubSearch";
 //Import Components
 import Header from "./components/Header";
 import Description from "./components/Description";
@@ -58,69 +59,35 @@ class App extends Component {
   }
 
   callAPI() {
-    const value = this.state.input;
-    //return empty string for parameter if no label, language, or sortOption is selected
-    //empty parameters dont work well in query string
-    let labelParameter;
-    if (this.state.label === "") {
-      labelParameter = "";
-    } else {
-      labelParameter = `+label:${this.state.label}`;
-    }
-    //set language parameter
-    let languageParameter;
-    if (this.state.language === "") {
-      languageParameter = "";
-    } else {
-      languageParameter = `+language:${this.state.language}`;
-    }
-    //set sort option
-    let sortOption;
-    if (this.state.sortOption === "") {
-      sortOption = "";
-    } else {
-      //parameters already set in DropdownSort.js
-      sortOption = this.state.sortOption;
-    }
-    const clientAPIKeys = guestAPIMode
-      ? ""
-      : `&client_id=${Keys.clientID}&client_secret=${Keys.clientSecret}`;
     axios
       .get(
-        `https://api.github.com/search/issues?q=${value}+state:open${labelParameter}${languageParameter}${clientAPIKeys}${sortOption}&per_page=25`
+        buildSearchUrl({
+          input: this.state.input,
+          label: this.state.label,
+          language: this.state.language,
+          sortOption: this.state.sortOption,
+          clientID: Keys.clientID,
+          clientSecret: Keys.clientSecret,
+          guestAPIMode
+        })
       )
       .then(res => {
         // console.log(res.data);
         // console.log(res.headers);
-        let headers;
-        let pageLink;
-        //set as 0 as default
-        let lastPage = 0;
         //only run logic if results are more than 0
         //link isnt sent when there are no results
-        if (
+        const pageInfo =
           res.data.total_count.toLocaleString() !== "0" &&
           res.headers.link !== undefined
-        ) {
-          // console.log(res.headers.link);
-          headers = res.headers.link.split(";");
-          //logic to get pageLink
-          pageLink = headers[0].slice(1, headers[0].length - 2);
-          //logic to grab last page number from header and updateState
-          lastPage = headers[1].split("=");
-          let returnLength = lastPage.length - 1;
-          lastPage = lastPage[returnLength].slice(
-            0,
-            lastPage[returnLength].length - 1
-          );
-        }
+            ? parsePageLinks(res.headers.link)
+            : { pageLink: undefined, lastPage: 0 };
         this.setState({
           issues: res.data,
           issuesCount: res.data.total_count.toLocaleString(), //returns a language-sensitive represenation of string
           returnedAPI: "yes",
           spinner: "hide",
-          lastPage: parseInt(lastPage),
-          pageLink: pageLink,
+          lastPage: pageInfo.lastPage,
+          pageLink: pageInfo.pageLink,
           readOnly: ""
         });
       })
