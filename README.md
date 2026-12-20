@@ -12,7 +12,7 @@ Issues such as “good first issue” or “help wanted” are difficult to find
 ![Screenshots](./public/search_example.png)
 
 ## Running locally
-1. `git clone https://github.com/fulin426/Issues-Hunt.git`
+1. `git clone https://github.com/laurandarius/Issues-Hunt.git`
 2. `npm install`
 3. `npm start`
 
@@ -26,5 +26,25 @@ By default this repository does not include API keys used in development. API ca
 or obtain you own Client ID and Client Secret by following the instructions below
 #### [How to Obtain Client ID and Client Secret](https://auth0.com/docs/connections/social/github)
 
+## Testing
+
+Run the test suite once with:
+
+```
+npm test
+```
+
+Build the production bundle with:
+
+```
+npm run build
+```
+
+> On Node.js 17+, the legacy webpack version used by `react-scripts` 2 requires `NODE_OPTIONS=--openssl-legacy-provider` when building.
+
 ## Technology ##
 React, HTML, CSS, Bootstrap, Axios, Font-Awesome, Github API
+
+## License
+
+MIT. See [LICENSE](LICENSE).

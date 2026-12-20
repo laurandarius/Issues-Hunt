@@ -19,7 +19,7 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "test": "react-scripts test",
+    "test": "react-scripts test --no-watch",
     "eject": "react-scripts eject",
     "heroku-postbuild": "echo Skip build on Heroku"
   },
